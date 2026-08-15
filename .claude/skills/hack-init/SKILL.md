@@ -77,4 +77,4 @@ If a prerequisite is missing, preflight stops with the exact remediation and **n
   the *values*, and only `doppler.yaml` + `.env.example` (never `.env`) are committed.
 - **No teardown** — this is a bootstrap; deprovisioning is out of scope.
 
-Full convention writeup: [`docs/development/hack-bootstrap.md`](../../../docs/development/hack-bootstrap.md).
+Full convention writeup: [`wiki/development/hack-bootstrap.md`](../../../wiki/development/hack-bootstrap.md).

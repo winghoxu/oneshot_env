@@ -1,2 +1,18 @@
-{ "version": "4.4.0", "installedAt": "2026-07-19", "updatedAt": "2026-07-19",
-  "components": { "skills": ["explore","plan","apply","save","continue","ship","document","improve"], "claudeMd": true, "docs": true, "openspec": true } }
+{
+  "version": "12.1.0",
+  "installedAt": "2026-07-19",
+  "updatedAt": "2026-08-15",
+  "commit": "75b71a22ece55aacce3c5e3f4e83297360008ecd",
+  "upstream": {
+    "repo": "https://github.com/matthewwong525/WongStack",
+    "clone": "~/.cache/wong-stack/WongStack"
+  },
+  "components": {
+    "skills": ["explore", "plan", "apply", "save", "continue", "ship", "dream", "improve", "verify", "wong-sync", "agent-browser"],
+    "claudeMd": true,
+    "wiki": true,
+    "openspec": true,
+    "stackPack": false,
+    "appScaffold": false
+  }
+}
