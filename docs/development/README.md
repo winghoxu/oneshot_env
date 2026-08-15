@@ -6,6 +6,7 @@ Working in this repo: how it's set up and the conventions that hold across chang
 
 - [The change loop](the-change-loop.md) — how work moves from idea to shipped, archived spec.
 - [Secrets](secrets.md) — where credentials live and how they stay out of git.
+- [Bootstrapping a hackathon project](hack-bootstrap.md) — the one-command `hack-init` flow, its prerequisites, and the shared Doppler project convention.
 
 > This section is a stub — the project itself isn't defined yet. As real setup, build, and
 > test processes emerge, capture each as its own page here and link it from the list above.

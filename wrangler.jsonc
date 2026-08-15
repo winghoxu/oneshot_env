@@ -1,0 +1,38 @@
+{
+  // Cloudflare Worker + static frontend for the hackathon skeleton.
+  //
+  // The `hack-init` skill fills in the __PLACEHOLDER__ ids after it creates the
+  // real KV namespace, D1 database, and R2 bucket. The `name` is set to the
+  // resolved project name (repo and Worker names are kept aligned).
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "hack-app",
+  "main": "src/index.js",
+  "compatibility_date": "2025-01-01",
+
+  // Static frontend in ./public, served through the ASSETS binding when a
+  // request doesn't match an /api/* route (see src/index.js).
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+
+  // KV / D1 / R2 bindings. IDs are placeholders until `hack-init` provisions the
+  // resources and writes the real values in.
+  "kv_namespaces": [
+    { "binding": "KV", "id": "__KV_NAMESPACE_ID__" }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "hack-app-db",
+      "database_id": "__D1_DATABASE_ID__"
+    }
+  ],
+  "r2_buckets": [
+    { "binding": "BUCKET", "bucket_name": "hack-app-bucket" }
+  ],
+
+  "observability": {
+    "enabled": true
+  }
+}

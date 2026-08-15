@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>hack-app</title>
+    <style>
+      :root { color-scheme: light dark; }
+      body {
+        font-family: ui-sans-serif, system-ui, sans-serif;
+        max-width: 40rem;
+        margin: 4rem auto;
+        padding: 0 1.5rem;
+        line-height: 1.6;
+      }
+      code { background: color-mix(in srgb, currentColor 12%, transparent); padding: 0.1em 0.3em; border-radius: 4px; }
+      #status { font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <h1>hack-app</h1>
+    <p>Your hackathon skeleton is live. This static page is talking to the Worker API.</p>
+    <p>API <code>/api/health</code> says: <span id="status">loading…</span></p>
+
+    <script>
+      fetch("/api/health")
+        .then((r) => r.json())
+        .then((d) => {
+          document.getElementById("status").textContent = d.ok
+            ? `ok (${d.time})`
+            : "unexpected response";
+        })
+        .catch((e) => {
+          document.getElementById("status").textContent = "error: " + e.message;
+        });
+    </script>
+  </body>
+</html>
