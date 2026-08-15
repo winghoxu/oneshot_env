@@ -1,0 +1,12 @@
+# Doppler binding for this repo — committed on purpose. It names only the
+# project and config, never a secret value, so it is safe in version control.
+#
+# The `hack-init` skill creates a per-hackathon project (`hack-<name>`) with a
+# `dev` config and rewrites the project below to point at it. That project's
+# common secrets are cross-references into the durable `shared-keys` project
+# (config `prod`), so rotating a key in `shared-keys` propagates here.
+#
+# Values are pulled with:  doppler secrets download --no-file --format env > .env
+setup:
+  project: hack
+  config: dev
