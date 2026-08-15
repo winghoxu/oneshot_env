@@ -1,6 +1,6 @@
-# Progressive-disclosure docs: the rulebook
+# Progressive-disclosure wiki: the rulebook
 
-A `docs/` wiki built this way is a **progressive-disclosure process tree**: one place to start, and every node drills down into more detail. You read the high level, click into the part you care about, and that part breaks down the same way — recursively. This page is how to add to such a wiki so it keeps working that way.
+A `wiki/` built this way is a **progressive-disclosure process tree**: one place to start, and every node drills down into more detail. You read the high level, click into the part you care about, and that part breaks down the same way — recursively. This page is how to add to such a wiki so it keeps working that way.
 
 It uses **plain Markdown and standard Markdown links** — nothing tool-specific — so it works in GitHub's renderer, any static-site generator, an in-app viewer, or just a folder of `.md` files.
 
@@ -35,9 +35,9 @@ Readers don't browse a table of contents — they **follow inline links down, or
 
 Links are the connective tissue of a progressive-disclosure tree: the more the pages interlink, the easier it is to land anywhere and find the next thing. So **link every doc, app, page, tool, or external resource the moment you name it** — inline, at the point of need. The bar is low: if you mention something that has a page or URL, link it.
 
-- Naming another doc? Link it (`[finding inspiration](../marketing/find-inspiration.md)`) — never just say its name in plain text.
+- Naming another doc? Link it (`[the secrets convention](development/secrets.md)`) — never just say its name in plain text.
 - Naming an app page, dashboard, or external tool? Link it (`[the deploy dashboard](https://…)`).
-- Pointing at one **section** of a page, not the whole thing? Append the heading anchor: `[count raw materials](weekly-cadence.md#count-raw-materials)`. The anchor is the heading text **lowercased, spaces → hyphens, punctuation dropped** (so `## Count raw materials — Monday` becomes `#count-raw-materials--monday`). Linking the exact section beats linking the page and making the reader hunt. The same `#anchor` works within a page (`[see below](#adding-a-page--the-checklist)`).
+- Pointing at one **section** of a page, not the whole thing? Append the heading anchor: `[sending a change upstream](contributing.md#the-bar)`. The anchor is the heading text **lowercased, spaces → hyphens, punctuation dropped** (so `## The bar — what belongs upstream` becomes `#the-bar--what-belongs-upstream`). Linking the exact section beats linking the page and making the reader hunt. The same `#anchor` works within a page (`[see below](#adding-a-page--the-checklist)`).
 - Every page should point **up** to its hub, **down** to anything it references, and **sideways** to the sibling pages it hands off to or depends on.
 
 Err on the side of more links — a reader who doesn't need them loses nothing, and a reader who does shouldn't have to go searching. (The one exception: never put links inside a `mermaid` diagram — keep those visual-only; see below.)
@@ -69,4 +69,4 @@ Open a section with a `mermaid` diagram when a picture helps see the whole flow 
 
 ## Keeping it tidy
 
-In WongStack, the wiki is gardened with **`/document`**: when a reusable process is worth capturing, it extends the page that owns it (or, rarely, adds a properly-placed and linked new one) — following exactly the rules above. The discipline is: document **general, reusable processes only**; a change's specifics live in its proposal and specs (preserved in `openspec/changes/archive/` when it ships), never the wiki. One topic, one page; link, don't restate.
+In WongStack, [the wiki](README.md) is gardened with **`/dream`**: it captures what the session's conversation said that's durably true — extending the page that owns each fact (or, rarely, adding a properly-placed and linked new one) — then consolidates the whole tree: duplicates merged, contradictions resolved newest-wins, stale content pruned, links repaired — following exactly the rules above. The discipline is: document **general, reusable processes only**; a change's specifics live in its proposal and specs (preserved in `openspec/changes/archive/` when it ships), never the wiki. One topic, one page; link, don't restate.
