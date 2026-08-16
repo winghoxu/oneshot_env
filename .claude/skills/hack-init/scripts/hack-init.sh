@@ -17,6 +17,11 @@ BASE_NAME="${1:?usage: hack-init.sh <project-name> [--reuse]}"
 MODE="suffix"
 [ "${2:-}" = "--reuse" ] && MODE="reuse"
 
+if ! validate_project_name "$BASE_NAME"; then
+  printf "Invalid project name '%s'. Use lowercase kebab-case: start with a lowercase letter or digit, then lowercase letters/digits separated by single hyphens, e.g. my-hack-2.\n" "$BASE_NAME" >&2
+  exit 2
+fi
+
 # 0. Preflight — nothing is created if this fails.
 "$here/preflight.sh"
 
@@ -47,7 +52,7 @@ provision_cloudflare "$NAME"
 
 # 6. Deploy the Worker (creates the workers.dev app), capture the live URL.
 echo "→ Deploying Worker"
-URL="$(deploy_worker || true)"
+URL="$(deploy_worker)"
 
 # 7. Sync runtime secrets to the now-existing Worker.
 echo "→ Syncing Worker runtime secrets"

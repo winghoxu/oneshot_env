@@ -48,7 +48,7 @@ The plan for in-flight work SHALL live in `openspec/changes/<name>/` and the rec
 
 ### Requirement: Merges are gated by CI when present, else by review
 
-A default test workflow (`.github/workflows/test.yml`) SHALL run the repo's own `npm test`, reporting green with an explanation where no suite exists. Where checks are configured, CI SHALL be the merge gate and `/ship` SHALL merge only on green; where none are configured, pull-request review SHALL be the gate. No change SHALL require a local build as a prerequisite to merge.
+A default test workflow (`.github/workflows/test.yml`) SHALL run the repo's own `npm test`, reporting green with an explanation where no suite exists. Where a behavior-bearing template script exists, the repo SHOULD provide a real `npm test` script that exercises its pure logic without external credentials, so CI can catch regressions before provisioning commands run. Where checks are configured, CI SHALL be the merge gate and `/ship` SHALL merge only on green; where none are configured, pull-request review SHALL be the gate. No change SHALL require a local build as a prerequisite to merge.
 
 #### Scenario: Shipping with the default check
 
@@ -62,25 +62,42 @@ A default test workflow (`.github/workflows/test.yml`) SHALL run the repo's own 
 - **THEN** it does not wait for checks
 - **AND** it squash-merges only after the PR is approved
 
+#### Scenario: Template behavior has local coverage
+
+- **WHEN** a repo contains behavior-bearing bootstrap scripts
+- **THEN** `npm test` SHOULD run local tests for script logic that can be exercised without
+  creating external resources
+- **AND** CI SHALL run that suite through the default test workflow
+
 ### Requirement: Secrets stay out of version control
 
-Real secrets files SHALL be git-ignored, and a committed `.env.example` SHALL document required variables by name with no filled-in values.
+Real secret files and environment-specific secret variants SHALL be git-ignored, and a committed
+`.env.example` SHALL document required variables by name with no filled-in values.
 
 #### Scenario: A contributor adds a credential
 
 - **WHEN** a new secret is introduced
 - **THEN** its name and purpose are added to `.env.example`
-- **AND** the real value is written only to a git-ignored file such as `.env` or `.env.local`
+- **AND** the real value is written only to a git-ignored file such as `.env`, `.env.local`,
+  `.env.production`, `.dev.vars`, or `.dev.vars.local`
 
 ### Requirement: Reusable process is consolidated into the wiki
 
-Reusable processes SHALL be captured in the `wiki/` progressive-disclosure tree via `/dream`, which reads committed `notes/` rather than the conversation and so runs from any machine. `/dream` SHALL be the single wiki-write path. The specifics of an individual change SHALL live in its proposal and archived spec, not the wiki.
+Reusable processes SHALL be captured in the `wiki/` progressive-disclosure tree via `/dream`, which reads committed `notes/` rather than the conversation and so runs from any machine. `/dream` SHALL be the single wiki-write path. The specifics of an individual change SHALL live in its proposal and archived spec, not the wiki. Local wiki and payload links SHOULD resolve in the repo that installed them; optional pack references SHOULD be guarded or omitted when the pack was declined.
 
 #### Scenario: Distinguishing process from change detail
 
 - **WHEN** a change establishes a process that future changes will repeat
 - **THEN** that process is written as an atomic `wiki/` page linked from its section hub
 - **AND** details particular to the one change remain in its proposal and archive
+
+#### Scenario: Optional pack docs are absent
+
+- **WHEN** a repo declines an optional WongStack pack
+- **THEN** the wiki and installed skill docs SHALL NOT send readers through unguarded broken local
+  links to that absent pack
+- **AND** any remaining pack-only references SHALL be clearly marked as conditional or point to an
+  available source
 
 ### Requirement: Required tooling is present
 

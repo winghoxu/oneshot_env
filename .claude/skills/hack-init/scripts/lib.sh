@@ -17,19 +17,39 @@ env_example_vars() {
     | awk '!seen[$0]++'
 }
 
+validate_project_name() {
+  local name="${1:-}"
+  [[ "$name" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]]
+}
+
 # The authenticated GitHub login.
 gh_owner() { gh api user -q .login; }
 
 # Does a repo of this name already exist under the current user?
 repo_exists() { gh repo view "$(gh_owner)/$1" >/dev/null 2>&1; }
 
+worker_exists() { wrangler deployments list --name "$1" --json >/dev/null 2>&1; }
+
 # Resolve a collision-free name. Repo and Worker share it so they stay aligned.
 # Modes: "suffix" (default) numeric-suffixes on collision; "reuse" returns the
 # base name untouched so a rerun of the same hack lands on its existing repo.
 resolve_name() {
   local base="$1" mode="${2:-suffix}" candidate="$1" n=1
-  if [ "$mode" = "reuse" ]; then printf '%s' "$base"; return; fi
-  while repo_exists "$candidate"; do
+  if [ "$mode" = "reuse" ]; then
+    local repo_state="missing" worker_state="missing"
+    repo_exists "$base" && repo_state="exists"
+    worker_exists "$base" && worker_state="exists"
+    if [ "$repo_state" != "$worker_state" ]; then
+      printf "Cannot reuse '%s': GitHub repo %s, Cloudflare Worker %s. Run without --reuse to choose a suffixed name, or reconcile the missing resource before rerunning.\n" "$base" "$repo_state" "$worker_state" >&2
+      return 1
+    fi
+    if [ "$repo_state" = "exists" ]; then
+      printf "→ --reuse found existing GitHub repo and Cloudflare Worker for '%s'\n" "$base" >&2
+    fi
+    printf '%s' "$base"
+    return
+  fi
+  while repo_exists "$candidate" || worker_exists "$candidate"; do
     n=$((n + 1))
     candidate="${base}-${n}"
   done
@@ -132,9 +152,14 @@ sync_worker_secrets() {
 
 # Deploy the Worker (creates the workers.dev app) and echo its live URL.
 deploy_worker() {
-  local out
+  local out url
   out="$(wrangler deploy 2>&1)" || { printf '%s\n' "$out" >&2; return 1; }
-  printf '%s\n' "$out" | grep -oE 'https://[a-zA-Z0-9.-]+\.workers\.dev' | head -1
+  url="$(printf '%s\n' "$out" | grep -oE 'https://[a-zA-Z0-9.-]+\.workers\.dev' | head -1 || true)"
+  if [ -z "$url" ]; then
+    printf "Worker deploy completed, but hack-init could not find a workers.dev URL in Wrangler output. Check 'wrangler deployments status --name <worker>' and the Cloudflare dashboard before continuing.\n" >&2
+    return 1
+  fi
+  printf '%s' "$url"
 }
 
 # Create the GitHub repo (or reuse it) and push the scaffolded skeleton.

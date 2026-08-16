@@ -27,7 +27,7 @@ If a step runs the same way every time, write it as code. Code is fast, costs no
 
 A process written as code is also the record of how the work is done. The business data sits behind that code. When both live in one place you own, an agent can read the process and the records together — that is where it gets its power.
 
-Data split across separate tools is a set of disconnected exports, and no agent reasons well across those. The optional [Cloudflare stack](stack/README.md) is one cheap way to own the place where both live: Workers for the code, [D1](stack/d1-pipeline.md) for the data. Any stack works if you own it.
+Data split across separate tools is a set of disconnected exports, and no agent reasons well across those. The optional Cloudflare stack pack is one cheap way to own the place where both live: Workers for the code, D1 for the data. Any stack works if you own it.
 
 ### Using AI shouldn't need a complicated setup
 
@@ -48,7 +48,7 @@ The more an agent can reach, the more it does for you, and the more damage a wro
 - **Read the plan before it runs.** `/plan` writes the change and stops; `/apply` implements only what you approved.
 - **Review the pull request.** Every code change arrives as a reviewable package.
 - **Let tests and CI catch what review misses.**
-- **Put the app behind a login wall.** [Cloudflare Access](stack/cloudflare-access.md) keeps a preview private if you took that stack, and [secrets stay out of the repo](development/secrets.md) either way.
+- **Put the app behind a login wall.** Cloudflare Access can keep a preview private if you took that stack, and [secrets stay out of the repo](development/secrets.md) either way.
 
 ## What each surface owns
 
