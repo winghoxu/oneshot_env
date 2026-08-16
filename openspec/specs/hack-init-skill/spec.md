@@ -9,8 +9,13 @@ The one-command hackathon bootstrap: how a single invocation turns a cloned copy
 ### Requirement: One-command bootstrap
 The skill SHALL bootstrap a complete hackathon project from a single invocation that takes a
 project name, running its steps in the fixed order: resolve secrets → provision Cloudflare →
-create and push the GitHub repo. On success it SHALL report the new repo URL and the live
-`workers.dev` URL.
+create and push the GitHub repo. It SHALL validate the requested project name before running
+prerequisite checks or creating resources. Valid project names SHALL be lowercase kebab-case
+identifiers suitable for GitHub repo names, Worker names, and generated Cloudflare resource names.
+On success it SHALL report the new repo URL and the live `workers.dev` URL. Worker deployment and
+discovery of that live URL are required parts of a successful bootstrap; if deployment fails, or if
+the live URL cannot be determined after a successful deploy, the skill SHALL stop before syncing
+Worker runtime secrets or pushing the GitHub repo.
 
 #### Scenario: Fresh bootstrap succeeds
 - **WHEN** the user invokes the skill with a new project name and all prerequisites are met
@@ -21,6 +26,22 @@ create and push the GitHub repo. On success it SHALL report the new repo URL and
 - **WHEN** any of `doppler`, `gh`, or `wrangler` is not installed or not authenticated
 - **THEN** the skill SHALL stop before making any changes and report which prerequisite is missing
   and how to satisfy it
+
+#### Scenario: Invalid project name
+- **WHEN** the user invokes the skill with a project name containing uppercase letters, spaces,
+  path separators, dots, underscores, leading/trailing hyphens, repeated hyphens, or an empty value
+- **THEN** the skill SHALL stop before running preflight or creating resources
+- **AND** it SHALL report the accepted kebab-case format
+
+#### Scenario: Worker deploy fails
+- **WHEN** `wrangler deploy` fails during bootstrap
+- **THEN** the skill SHALL stop and report the deploy failure
+- **AND** it SHALL NOT attempt Worker runtime secret sync or GitHub repo creation
+
+#### Scenario: Worker URL cannot be determined
+- **WHEN** deployment returns success but the skill cannot determine the live `workers.dev` URL
+- **THEN** the skill SHALL stop with an actionable error instead of printing a successful bootstrap
+  summary
 
 ### Requirement: Secrets resolved from Doppler before provisioning
 The skill SHALL read the Cloudflare API token from the bound Doppler project (via
@@ -66,15 +87,23 @@ by looping `wrangler secret put` for every variable pulled from Doppler.
 
 ### Requirement: Idempotent reruns
 The skill SHALL detect existing GitHub repo and Cloudflare Worker names that collide with the
-requested project name, and either reuse the existing resource or apply a numeric suffix rather
-than failing.
+requested project name, and either reuse the existing resources when `--reuse` is explicitly
+requested and the resources are consistent, or apply a numeric suffix before provisioning.
 
 #### Scenario: Repo name already taken
 - **WHEN** the requested project name already exists as a GitHub repo owned by the user
-- **THEN** the skill SHALL either reuse it or create a suffixed name (e.g. `my-project-2`) and
-  report which choice it made
+- **THEN** the skill SHALL reuse it only when `--reuse` was requested and the matching Worker state
+  is consistent
+- **AND** otherwise it SHALL create a suffixed name (e.g. `my-project-2`) and report which choice it
+  made
 
 #### Scenario: Worker name already exists
 - **WHEN** a Worker with the requested name already exists in the account
-- **THEN** the skill SHALL reuse or suffix it consistently with the repo name so the two stay
-  aligned
+- **THEN** the skill SHALL reuse it only when `--reuse` was requested and the matching repo state is
+  consistent
+- **AND** otherwise it SHALL choose a suffixed name consistently for the repo and Worker
+
+#### Scenario: Reuse state is inconsistent
+- **WHEN** `--reuse` is requested and only one of the GitHub repo or Cloudflare Worker exists
+- **THEN** the skill SHALL stop and report the mismatch instead of binding the project to unrelated
+  resources

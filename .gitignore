@@ -4,6 +4,6 @@ node_modules/
 .claude/settings.local.json
 
 # Real secrets — the committed template is .env.example. Never commit filled-in values.
-.env
-.env.local
-.dev.vars
+.env*
+!.env.example
+.dev.vars*

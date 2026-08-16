@@ -20,8 +20,8 @@ bad vault or auth state fails fast before any resource is created.
 /hack-init <project-name> [--reuse]
 ```
 
-- `<project-name>` — kebab-case; the repo and Worker share it so the two stay aligned.
-- `--reuse` — on a rerun of the *same* hack, land on its existing repo instead of numeric-suffixing.
+- `<project-name>` — lowercase kebab-case; it must start with a lowercase letter or digit, then use lowercase letters/digits separated by single hyphens. The repo and Worker share it so the two stay aligned.
+- `--reuse` — on a rerun of the *same* hack, land on its existing repo and Worker instead of numeric-suffixing. If only one exists, the script stops rather than pairing unrelated resources.
 
 The mechanical work lives in [`scripts/hack-init.sh`](scripts/hack-init.sh) (which sources
 [`scripts/lib.sh`](scripts/lib.sh) and runs [`scripts/preflight.sh`](scripts/preflight.sh) first).
@@ -44,8 +44,9 @@ If a prerequisite is missing, preflight stops with the exact remediation and **n
 
 1. **Preflight** — `doppler`/`gh`/`wrangler` present + authenticated, `shared-keys` reachable and
    holding `CLOUDFLARE_API_TOKEN`. Fail fast with guidance.
-2. **Resolve the name** — reuse or numeric-suffix on a GitHub repo collision, keeping repo + Worker
-   aligned (`--reuse` forces landing on the existing repo).
+2. **Resolve the name** — validate lowercase kebab-case, then reuse or numeric-suffix on a GitHub
+   repo or Cloudflare Worker collision, keeping repo + Worker aligned (`--reuse` requires existing
+   repo and Worker state to match).
 3. **Secrets** —
    - Read `CLOUDFLARE_API_TOKEN` from `shared-keys` (`doppler secrets get --plain`) and export it so
      `wrangler` is authenticated **before** any Cloudflare op.
@@ -62,8 +63,9 @@ If a prerequisite is missing, preflight stops with the exact remediation and **n
 
 ## Judgment calls and adapting
 
-- **Naming:** if the requested name collides with an *unrelated* repo, prefer picking a different
-  name with the user over blindly suffixing. `--reuse` is for continuing *your own* hack.
+- **Naming:** if the requested name collides with an *unrelated* repo or Worker, prefer picking a
+  different name with the user over blindly suffixing. `--reuse` is for continuing *your own* hack;
+  if only one side exists, reconcile the mismatch before rerunning.
 - **Partial failure mid-provision** (e.g. D1 created, R2 fails): rerun — the create-or-get helpers
   reuse what exists and finish the rest; the script reports what it created.
 - **CLI drift:** the helpers in `lib.sh` scrape `wrangler`/`doppler` output, which changes between

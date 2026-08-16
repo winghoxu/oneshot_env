@@ -52,7 +52,7 @@ With these set, screenshots are uploaded and rendered in the PR comment. Without
 
 ### Optional — an Access service token *(stack-pack repos)*
 
-If you adopted [Cloudflare Access](../stack/cloudflare-access.md), your preview URLs sit behind a login and a headless caller gets challenged. Two values live in the primary worktree's durable `.env` per the [secrets convention](secrets.md):
+If you adopted Cloudflare Access through the optional stack pack, your preview URLs sit behind a login and a headless caller gets challenged. Two values live in the primary worktree's durable `.env` per the [secrets convention](secrets.md):
 
 ```
 CF_ACCESS_CLIENT_ID=
@@ -63,9 +63,9 @@ CF_ACCESS_CLIENT_SECRET=
 
 The walk sends them as `CF-Access-Client-Id` / `CF-Access-Client-Secret` headers — on the browser session for a UI journey and on the request itself for a request probe. **If the wall survives the mint it reports `UNKNOWN` — not a pass** — and does not capture the login form and call it green. That distinction is the single most important property here: a walkthrough that reports success against a login page is worse than no walkthrough, because it converts an unchecked assumption into a checked-looking one.
 
-> **A `401` from your own app, with a valid service token, means the app is authenticating the wrong way.** Access strips the two headers above and sets **no email header** for a service token, so code that reads `Cf-Access-Authenticated-User-Email` rejects the walk — and every other machine caller — while working fine in your browser. The symptom is distinctive: the walk gets *past* Access (no challenge) and then every journey fails on an app-rendered `401`. Verify the signed assertion instead — [`app/worker/access.ts`](../stack/cloudflare-access.md#the-auth-model-verify-the-signed-assertion) reads `email` for humans and `common_name` for service tokens, which is what makes one path serve both.
+> **A `401` from your own app, with a valid service token, means the app is authenticating the wrong way.** Access strips the two headers above and sets **no email header** for a service token, so code that reads `Cf-Access-Authenticated-User-Email` rejects the walk — and every other machine caller — while working fine in your browser. The symptom is distinctive: the walk gets *past* Access (no challenge) and then every journey fails on an app-rendered `401`. Verify the signed assertion instead; in stack-pack repos, `app/worker/access.ts` reads `email` for humans and `common_name` for service tokens, which is what makes one path serve both.
 
-**Prerequisite for a seeded stack** *(stack-pack repos)*: journeys need something to act on. Where staging is a [seeded fixture database](../stack/d1-pipeline.md#seeded-staging-production-untouched), `schema/seed.sql` ships empty, and an empty seed produces journeys that can't do anything — which grade as failures for a reason that isn't a bug.
+**Prerequisite for a seeded stack** *(stack-pack repos)*: journeys need something to act on. Where staging is a seeded fixture database, `schema/seed.sql` ships empty, and an empty seed produces journeys that can't do anything — which grade as failures for a reason that isn't a bug.
 
 ## What actually happens
 
@@ -142,9 +142,9 @@ One block stops a walk before it sees the app, and where the credential exists `
 
 | Block | What `/verify` does | If the retry is blocked again |
 |---|---|---|
-| **The preview answers with an Access login wall** and no service token is stored | with a Cloudflare API token: mints a service token named for the repo, confirms the [Access](../stack/cloudflare-access.md) policy accepts it, writes the pair to the primary worktree's durable `.env`, then retries once | `UNKNOWN`, naming the mint that didn't help |
+| **The preview answers with an Access login wall** and no service token is stored | with a Cloudflare API token: mints a service token named for the repo, confirms the Access policy accepts it, writes the pair to the primary worktree's durable `.env`, then retries once | `UNKNOWN`, naming the mint that didn't help |
 
-*(Stack-pack repos.)* The repair is already authorized: pasting a token *is* [the authorization to widen it](../stack/cloudflare-credentials.md#the-widen-is-pre-authorized), the same standing permission `/wong-cloudflare` runs on. The walk reports what it minted and never prints a credential value. **With no Cloudflare token the heal is simply unavailable** — the verdict is `UNKNOWN` naming the wall and the missing credential, never a graded login page.
+*(Stack-pack repos.)* The repair is already authorized: pasting a token is the authorization to widen it, the same standing permission `/wong-cloudflare` runs on. The walk reports what it minted and never prints a credential value. **With no Cloudflare token the heal is simply unavailable** — the verdict is `UNKNOWN` naming the wall and the missing credential, never a graded login page.
 
 **One heal and one retry** — never a loop. A block that survives its repair is `UNKNOWN` with the attempt named, so an unverified walk never looks like an untried one.
 
@@ -190,5 +190,5 @@ The engine is pre-1.0, and that risk is accepted with an exit: journeys are decl
 - [The change loop](the-change-loop.md) — the loop `/verify` sits beside, and the gate ladder it is deliberately not part of.
 - [Required tools](required-tools.md) — what the toolkit needs, and what `/verify` adds to that.
 - [Secrets](secrets.md) — where the optional variables above live.
-- [Cloudflare Access](../stack/cloudflare-access.md) *(stack-pack repos)* — the login wall, and the service token the heal produces.
-- [Deploy and data pipeline](../stack/d1-pipeline.md) *(stack-pack repos)* — what publishes the preview URL, and where `db:reset:staging` comes from.
+- Cloudflare Access *(stack-pack repos)* — the login wall, and the service token the heal produces.
+- Deploy and data pipeline *(stack-pack repos)* — what publishes the preview URL, and where `db:reset:staging` comes from.
