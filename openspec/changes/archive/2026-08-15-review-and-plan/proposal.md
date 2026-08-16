@@ -43,3 +43,7 @@ explains itself.
   convention (not the operator's local `prd` config, which is a setup fix, not a
   template fact). Kept the change doc-only — no delta specs, since a README is not
   a capability spec. Ready to ship.
+- **2026-08-15** — Shipped via `/ship`: change archived to
+  `openspec/changes/archive/2026-08-15-review-and-plan/`, delegated `/save`
+  checkpoint of the archive move, then squash-merge to `main`. No delta specs to
+  sync (doc-only). Record of what shipped.
